@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premier Property Services - Tenancy Application Form</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:Arial,sans-serif; background:#e0e0e0; padding:20px; }
+
+        /* ── Workflow Controls ── */
+        .workflow-controls {
+            max-width:210mm; margin:0 auto 20px; background:white;
+            padding:20px; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.1);
+        }
+        .mode-indicator { padding:15px; border-radius:5px; margin-bottom:15px; font-size:14px; }
+        .mode-office   { background:#e3f2fd; border-left:4px solid #2196F3; }
+        .mode-applicant{ background:#fff3e0; border-left:4px solid #FF9800; }
+        .button-group  { display:flex; gap:10px; flex-wrap:wrap; }
+        .btn { padding:12px 24px; border:none; border-radius:5px; font-size:14px; font-weight:bold; cursor:pointer; transition:all .3s; }
+        .btn-primary   { background:#F5A623; color:#fff; }
+        .btn-primary:hover { background:#e09617; }
+        .btn-secondary { background:#2C3E50; color:#fff; }
+        .btn-secondary:hover { background:#1a252f; }
+        .btn-success   { background:#4CAF50; color:#fff; }
+        .btn-success:hover { background:#45a049; }
+        .link-display  { margin-top:15px; padding:15px; background:#f5f5f5; border-radius:5px; display:none; }
+        .link-display.active { display:block; }
+        .link-display input { width:100%; padding:10px; border:1px solid #ddd; border-radius:3px; font-size:13px; margin:10px 0; }
+
+        /* ── PDF Container ── */
+        .pdf-container { width:210mm; min-height:297mm; margin:0 auto; background:#fff; box-shadow:0 0 20px rgba(0,0,0,.2); padding:15mm; }
+
+        /* ── Header ── */
+        .header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:3px solid #2C3E50; padding-bottom:12px; margin-bottom:20px; }
+        .logo-text { font-size:32px; font-weight:900; color:#2C3E50; letter-spacing:2px; line-height:1; }
+        .logo-subtext { display:flex; gap:10px; margin-top:5px; }
+        .logo-subtext span:first-child { color:#F5A623; font-weight:700; font-size:18px; }
+        .logo-subtext span:last-child  { color:#2C3E50; font-weight:700; font-size:18px; }
+        .company-info { text-align:right; font-size:10px; line-height:1.6; color:#333; }
+        .company-info strong { font-size:11px; display:block; margin-bottom:3px; }
+
+        /* ── Title ── */
+        .form-title { text-align:center; margin:20px 0; }
+        .form-title h1 { font-size:22px; font-weight:bold; color:#2C3E50; margin-bottom:6px; letter-spacing:1px; }
+        .form-title p  { font-size:10px; color:#666; font-style:italic; }
+
+        /* ── Info Boxes (Holding Deposit / FAQ) ── */
+        .info-box { background:#fffacd; border:1px solid #f5a623; border-radius:3px; padding:10px 12px; margin-bottom:14px; font-size:11px; line-height:1.5; }
+        .info-box .info-title { display:inline-block; background:#F5A623; color:#fff; font-weight:bold; font-size:10.5px; padding:2px 8px; border-radius:2px; margin-bottom:6px; }
+        .info-box .info-question { font-weight:bold; font-size:11px; margin-bottom:4px; color:#333; }
+        .info-box .info-answer   { font-size:10.5px; color:#444; line-height:1.5; }
+        .info-box .deposit-line  { margin-top:6px; font-weight:bold; font-size:11px; color:#333; }
+        .info-box .deposit-line input { width:140px; border:none; border-bottom:1px solid #999; padding:2px 4px; font-size:11px; margin-left:4px; }
+
+        /* ── Section ── */
+        .section { margin-bottom:18px; }
+        .section-header { background:#f5f5f5; padding:7px 12px; font-weight:bold; font-size:12px; border-left:4px solid #F5A623; color:#2C3E50; margin-bottom:10px; text-transform:uppercase; }
+
+        /* ── Fields ── */
+        .field-group { margin-bottom:10px; }
+        .field-label { display:block; font-weight:bold; font-size:11px; color:#333; margin-bottom:3px; }
+        .field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+        .field-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+        input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea {
+            width:100%; padding:5px 7px; border:1px solid #999; border-radius:3px; font-size:11px; font-family:Arial,sans-serif;
+        }
+        input:disabled, textarea:disabled { background:#f0f0f0; color:#666; cursor:not-allowed; }
+        textarea { resize:vertical; min-height:50px; }
+        .locked { background:#f9f9f9 !important; border-color:#ccc !important; }
+
+        /* ── Checkboxes / Radios inline ── */
+        .inline-options { display:flex; flex-wrap:wrap; gap:14px; margin:6px 0; font-size:11px; align-items:center; }
+        .inline-options label { display:flex; align-items:center; gap:4px; }
+        .inline-options input[type="checkbox"],
+        .inline-options input[type="radio"] { width:14px; height:14px; margin:0; }
+
+        /* ── Declaration checkboxes ── */
+        .decl-item { display:flex; align-items:flex-start; gap:7px; margin-bottom:8px; font-size:10.5px; color:#333; line-height:1.45; }
+        .decl-item input[type="checkbox"] { width:14px; height:14px; flex-shrink:0; margin-top:1px; }
+
+        /* ── Credit History checkboxes ── */
+        .credit-item { display:flex; align-items:center; gap:7px; margin-bottom:6px; font-size:11px; color:#333; }
+        .credit-item input[type="checkbox"] { width:14px; height:14px; flex-shrink:0; }
+
+        /* ── Yes/No question row ── */
+        .question-row { display:flex; align-items:center; gap:12px; margin-bottom:8px; font-size:11px; font-weight:bold; color:#333; }
+        .question-row .yesno { display:flex; gap:10px; font-weight:normal; }
+        .question-row .yesno label { display:flex; align-items:center; gap:4px; }
+        .question-row .yesno input[type="radio"] { width:14px; height:14px; }
+        .sub-question { font-size:10.5px; color:#555; margin-top:-4px; margin-bottom:8px; display:flex; align-items:center; gap:6px; }
+        .sub-question input[type="text"] { flex:1; max-width:220px; }
+
+        /* ── Notes textarea ── */
+        .notes-area { width:100%; min-height:160px; border:1px solid #999; border-radius:3px; padding:6px 8px; font-size:11px; font-family:Arial,sans-serif; resize:vertical; }
+
+        /* ── Office Use Box ── */
+        .office-use { background:#fffacd; border:1px solid #f5a623; border-radius:3px; padding:10px 12px; margin-top:14px; }
+        .office-use .office-title { display:inline-block; background:#F5A623; color:#fff; font-weight:bold; font-size:10px; padding:2px 7px; border-radius:2px; margin-bottom:8px; }
+        .office-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; font-size:10.5px; }
+        .office-grid label { display:flex; align-items:center; gap:5px; }
+        .office-grid input[type="checkbox"] { width:14px; height:14px; }
+
+        /* ── Signature ── */
+        .signature-section { margin-top:18px; padding-top:14px; border-top:2px solid #ddd; }
+        .signature-wrap { display:flex; flex-direction:column; gap:4px; }
+        .signature-label-top { font-size:11px; font-weight:bold; color:#333; }
+        .signature-box { border:1px solid #999; border-radius:3px; padding:8px; background:#fff; }
+        .signature-hint { font-size:10px; color:#666; margin-bottom:4px; }
+        .signature-canvas { width:100%; height:70px; border:1px dashed #ccc; cursor:crosshair; background:#fff; touch-action:none; display:block; }
+        .sig-controls { margin-top:4px; }
+        .sig-controls button { padding:3px 8px; font-size:10px; border:1px solid #999; background:#fff; border-radius:3px; cursor:pointer; }
+        .sig-controls button:hover { background:#f0f0f0; }
+        .sig-date { margin-top:6px; display:flex; align-items:center; gap:8px; font-size:11px; font-weight:bold; color:#333; }
+        .sig-date input { width:130px; }
+
+        /* ── Footer ── */
+        .footer { text-align:center; margin-top:24px; padding-top:12px; border-top:2px solid #2C3E50; font-size:11px; font-weight:bold; color:#2C3E50; }
+
+        /* ── Print ── */
+        @media print {
+            body { background:#fff; padding:0; }
+            .workflow-controls { display:none !important; }
+            .pdf-container { box-shadow:none; margin:0; padding:15mm; }
+            .sig-controls { display:none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══ Workflow Controls ═══ -->
+<div class="workflow-controls" id="workflowControls">
+    <div class="mode-indicator mode-office" id="modeIndicator">
+        <strong id="modeTitle">🏢 Office Mode</strong><br>
+        <span id="modeDesc">Fill in room details, then generate a link for the applicant to complete the form.</span>
+    </div>
+    <div class="button-group" id="officeButtons">
+        <button class="btn btn-primary" onclick="generateApplicantLink()">🔗 Generate Link for Applicant</button>
+        <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset Form</button>
+    </div>
+    <div class="button-group" id="applicantButtons" style="display:none;">
+        <button class="btn btn-success" onclick="printForm()">🖨️ Print / Save as PDF</button>
+    </div>
+    <div class="link-display" id="linkDisplay">
+        <strong>📋 Generated Link for Applicant:</strong>
+        <input type="text" id="generatedLink" readonly onclick="this.select()">
+        <button class="btn btn-primary" onclick="copyLink()" style="margin-top:8px;">📋 Copy Link</button>
+    </div>
+</div>
+
+<!-- ═══ Form ═══ -->
+<div class="pdf-container" id="pdfContent">
+
+    <!-- Header -->
+    <div class="header">
+        <div class="logo-section">
+            <div class="logo-text">PREMIER</div>
+            <div class="logo-subtext"><span>PROPERTY</span><span>SERVICES</span></div>
+        </div>
+        <div class="company-info">
+            <strong>Premier Property Services (Northants) Ltd</strong>
+            Corby Business Centre<br>
+            Eismann Way, Corby, NN17 5ZB<br>
+            Tel: 01536 292702<br>
+            Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="39555c4d4d50575e4a79494b5c54505c4b494b56495c4b4d404a5c4b4f505a5c4a175a56174c52">[email&#160;protected]</a><br>
+            Company Reg: 16889914
+        </div>
+    </div>
+
+    <!-- Title -->
+    <div class="form-title">
+        <h1>TENANCY APPLICATION FORM</h1>
+        <p>Please complete this form accurately. All information will be verified and shared with the landlord as required.</p>
+    </div>
+
+    <!-- Holding Deposit Box -->
+    <div class="info-box">
+        <div class="info-title">Your Holding Deposit Explained</div><br>
+        Thank you for applying to rent a room. Before your application can be considered, you will need to pay a
+        holding deposit equivalent to one week's rent for the room you are interested in.
+        <div class="deposit-line">Your holding deposit is: £<input type="text" class="office-field" id="holding_deposit" placeholder=""></div>
+    </div>
+
+    <!-- Room + Applicant -->
+    <div class="field-group">
+        <label class="field-label">Room to which your application relates:</label>
+        <input type="text" class="office-field" id="room_addr" style="margin-bottom:4px;">
+        <input type="text" class="office-field" id="room_addr2">
+    </div>
+    <div class="field-group">
+        <label class="field-label">Applicant Name:</label>
+        <input type="text" id="applicant_name">
+    </div>
+
+    <!-- FAQ Box -->
+    <div class="info-box">
+        <div class="info-title">Frequently asked questions</div><br>
+        <div class="info-question">What ID do you need to see?</div>
+        <div class="info-answer">Photographic ID, you must be able to provide a copy of a valid Passport. This is to ensure you meet the
+        requirements of the governments Right to Rent legislation which was introduced in the Immigration Act 2014.
+        If you do not have a valid Passport please ask a member of the team for details of other acceptable forms of ID.</div>
+    </div>
+
+    <!-- 1. DECLARATION -->
+    <div class="section">
+        <div class="section-header">1. Declaration</div>
+        <div style="font-size:10.5px; color:#555; margin-bottom:8px; font-style:italic;">(Please tick each box to confirm)</div>
+        <div class="decl-item"><input type="checkbox" id="decl1">
+            <span>I confirm that the information I am providing is true and accurate, and I give permission for it to be verified by Premier Property Services if required.</span>
+        </div>
+        <div class="decl-item"><input type="checkbox" id="decl2">
+            <span>I understand that the information on this form may be shared with the landlord of the property and with approved third-party referencing agencies.</span>
+        </div>
+        <div class="decl-item"><input type="checkbox" id="decl3">
+            <span>I agree to receive all legal documentation for this tenancy digitally via email.</span>
+        </div>
+        <div class="decl-item"><input type="checkbox" id="decl4">
+            <span>I understand that providing false or misleading information may result in Premier Property Services withholding the Holding Deposit.</span>
+        </div>
+        <div class="decl-item"><input type="checkbox" id="decl5">
+            <span>I confirm that I am in a position to proceed with the tenancy should I be invited to make a formal application by Premier Property Services.</span>
+        </div>
+    </div>
+
+    <!-- 2. PERSONAL DETAILS -->
+    <div class="section">
+        <div class="section-header">2. Personal Details</div>
+        <div class="field-group">
+            <label class="field-label">Title:</label>
+            <div class="inline-options">
+                <label><input type="radio" name="title" value="Mr"> Mr</label>
+                <label><input type="radio" name="title" value="Mrs"> Mrs</label>
+                <label><input type="radio" name="title" value="Miss"> Miss</label>
+                <label><input type="radio" name="title" value="Ms"> Ms</label>
+                <label>Other: <input type="text" id="title_other" style="width:100px; margin-left:4px;"></label>
+            </div>
+        </div>
+        <div class="field-row-3">
+            <div class="field-group"><label class="field-label">First Name:</label><input type="text" id="first_name"></div>
+            <div class="field-group"><label class="field-label">Middle Name:</label><input type="text" id="middle_name"></div>
+            <div class="field-group"><label class="field-label">Surname:</label><input type="text" id="surname"></div>
+        </div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Phone Number:</label><input type="tel" id="phone"></div>
+            <div class="field-group"><label class="field-label">Email Address:</label><input type="email" id="email"></div>
+        </div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Date of Birth (DD/MM/YYYY):</label><input type="text" id="dob" placeholder="DD/MM/YYYY"></div>
+            <div class="field-group"><label class="field-label">Nationality:</label><input type="text" id="nationality"></div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Marital Status:</label>
+            <div class="inline-options">
+                <label><input type="radio" name="marital" value="Single"> Single</label>
+                <label><input type="radio" name="marital" value="Married"> Married</label>
+                <label><input type="radio" name="marital" value="Civil Partnership"> Civil Partnership</label>
+                <label><input type="radio" name="marital" value="Divorced"> Divorced</label>
+                <label><input type="radio" name="marital" value="Widowed"> Widowed</label>
+                <label>Other: <input type="text" id="marital_other" style="width:90px; margin-left:4px;"></label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. RIGHT TO RENT -->
+    <div class="section">
+        <div class="section-header">3. Right to Rent Status</div>
+        <div class="field-group">
+            <label class="field-label">What is your Right to Rent status? (Select one)</label>
+            <div class="inline-options">
+                <label><input type="radio" name="r2r" value="UK Citizen"> UK Citizen</label>
+                <label><input type="radio" name="r2r" value="Valid Visa"> I have a valid visa</label>
+                <label><input type="radio" name="r2r" value="Biometric"> Biometric Residence Card or Permit</label>
+            </div>
+        </div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Right to Rent Share Code (if applicable):</label><input type="text" id="r2r_code"></div>
+            <div class="field-group">
+                <label class="field-label">Passport Number:</label>
+                <input type="text" id="passport_no">
+                <div style="font-size:10px; color:#888; font-style:italic; margin-top:2px;">(Please upload a copy of your passport)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. CURRENT ADDRESS -->
+    <div class="section">
+        <div class="section-header">4. Current Address &amp; Rental History</div>
+        <div class="field-group">
+            <label class="field-label">Current Address:</label>
+            <input type="text" id="cur_addr1" style="margin-bottom:4px;">
+            <input type="text" id="cur_addr2" style="margin-bottom:4px;">
+            <input type="text" id="cur_addr3">
+        </div>
+        <div class="field-group" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:11px; font-weight:bold; color:#333;">
+            Time at Address:
+            <span>Years: <input type="text" id="time_years" style="width:60px; font-weight:normal;"></span>
+            <span>Months: <input type="text" id="time_months" style="width:60px; font-weight:normal;"></span>
+        </div>
+
+        <div class="question-row">
+            Are you currently renting?
+            <div class="yesno">
+                <label><input type="radio" name="currently_renting" value="Yes"> Yes</label>
+                <label><input type="radio" name="currently_renting" value="No"> No</label>
+            </div>
+        </div>
+        <div class="question-row">
+            Do you have a confirmed end date for your current tenancy?
+            <div class="yesno">
+                <label><input type="radio" name="tenancy_end" value="Yes"> Yes</label>
+                <label><input type="radio" name="tenancy_end" value="No"> No</label>
+            </div>
+        </div>
+        <div class="sub-question">If yes, what is the date? <input type="text" id="tenancy_end_date" placeholder="DD/MM/YYYY"></div>
+
+        <div class="question-row">
+            Have you ever been 2 or more weeks late on a rent payment?
+            <div class="yesno">
+                <label><input type="radio" name="late_rent" value="Yes"> Yes</label>
+                <label><input type="radio" name="late_rent" value="No"> No</label>
+            </div>
+        </div>
+        <div class="sub-question" style="align-items:flex-start; flex-direction:column; gap:3px;">
+            If yes, please provide more information:
+            <input type="text" id="late_rent_info" style="width:100%; max-width:none;">
+        </div>
+    </div>
+
+    <!-- 5. LIFESTYLE -->
+    <div class="section">
+        <div class="section-header">5. Lifestyle Information</div>
+        <div class="question-row">
+            Do you smoke?
+            <div class="yesno">
+                <label><input type="radio" name="smoke" value="Yes"> Yes</label>
+                <label><input type="radio" name="smoke" value="No"> No</label>
+            </div>
+        </div>
+        <div class="question-row">
+            Do you have pets?
+            <div class="yesno">
+                <label><input type="radio" name="pets" value="Yes"> Yes</label>
+                <label><input type="radio" name="pets" value="No"> No</label>
+            </div>
+        </div>
+        <div class="sub-question" style="align-items:center;">
+            If yes, please specify: <input type="text" id="pets_info" style="flex:1; max-width:none;">
+        </div>
+    </div>
+
+    <!-- 6. FINANCIAL -->
+    <div class="section">
+        <div class="section-header">6. Financial &amp; Income Details</div>
+        <div class="field-group">
+            <label class="field-label">Total personal annual income: £</label>
+            <input type="text" id="annual_income">
+        </div>
+        <div class="field-group">
+            <label class="field-label">What amount of savings do you have that you would like us to be aware of?</label>
+            <div style="display:flex; align-items:center; gap:4px; font-size:11px; margin-top:4px;">
+                £ <input type="text" id="savings" style="flex:1;">
+            </div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Primary source of income:</label>
+            <div class="inline-options">
+                <label><input type="radio" name="income_src" value="Employment"> Employment</label>
+                <label><input type="radio" name="income_src" value="Self-employed"> Self-employed</label>
+                <label><input type="radio" name="income_src" value="Benefits"> Benefits</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. EMPLOYMENT -->
+    <div class="section">
+        <div class="section-header">7. Employment Details (If applicable)</div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Company Name:</label><input type="text" id="emp_company"></div>
+            <div class="field-group"><label class="field-label">Position / Job Title:</label><input type="text" id="emp_position"></div>
+        </div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Start Date (DD/MM/YYYY):</label><input type="text" id="emp_start" placeholder="DD/MM/YYYY"></div>
+            <div class="field-group"><label class="field-label">Annual Base Salary: £</label><input type="text" id="emp_salary"></div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Additional Bonuses / Commission: £</label>
+            <input type="text" id="emp_bonus" style="width:50%;">
+        </div>
+        <div class="field-group">
+            <label class="field-label">Contract Type:</label>
+            <div class="inline-options">
+                <label><input type="radio" name="contract" value="Permanent"> Permanent</label>
+                <label><input type="radio" name="contract" value="Fixed-term"> Fixed-term</label>
+                <label><input type="radio" name="contract" value="Temporary"> Temporary</label>
+                <label><input type="radio" name="contract" value="Zero-hour"> Zero-hour contract</label>
+            </div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Are you in:</label>
+            <div class="inline-options">
+                <label><input type="radio" name="emp_time" value="Full-time"> Full-time employment</label>
+                <label><input type="radio" name="emp_time" value="Part-time"> Part-time employment</label>
+            </div>
+        </div>
+        <div class="question-row">
+            Do you have a fixed end date for your employment contract?
+            <div class="yesno">
+                <label><input type="radio" name="emp_end" value="Yes"> Yes</label>
+                <label><input type="radio" name="emp_end" value="No"> No</label>
+            </div>
+        </div>
+        <div class="sub-question" style="align-items:center;">
+            If yes, please state the date: <input type="text" id="emp_end_date" placeholder="DD/MM/YYYY" style="width:140px;">
+        </div>
+    </div>
+
+    <!-- 8. SELF-EMPLOYMENT -->
+    <div class="section">
+        <div class="section-header">8. Self-Employment Details (If applicable)</div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Company / Trading Name:</label><input type="text" id="se_company"></div>
+            <div class="field-group"><label class="field-label">Start Date (DD/MM/YYYY):</label><input type="text" id="se_start" placeholder="DD/MM/YYYY"></div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Type of Self-Employment:</label>
+            <div class="inline-options">
+                <label><input type="radio" name="se_type" value="Sole Trader"> Sole Trader</label>
+                <label><input type="radio" name="se_type" value="Partnership"> Partnership</label>
+                <label><input type="radio" name="se_type" value="Limited Company"> Limited Company</label>
+                <label>Other: <input type="text" id="se_type_other" style="width:100px; margin-left:4px;"></label>
+            </div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Annual Income Declared on Latest Tax Return: £</label>
+            <input type="text" id="se_income" style="margin-bottom:4px;">
+            <input type="text" id="se_income2">
+        </div>
+    </div>
+
+    <!-- 9. PENSIONS & BENEFITS -->
+    <div class="section">
+        <div class="section-header">9. Pensions &amp; Benefits (If applicable)</div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Annual Income from Pensions: £</label><input type="text" id="pension_income"></div>
+            <div class="field-group"><label class="field-label">Annual Income from Benefits: £</label><input type="text" id="benefit_income"></div>
+        </div>
+        <div class="question-row">
+            Do you receive Housing Benefits?
+            <div class="yesno">
+                <label><input type="radio" name="housing_ben" value="Yes"> Yes</label>
+                <label><input type="radio" name="housing_ben" value="No"> No</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 10. CREDIT HISTORY -->
+    <div class="section">
+        <div class="section-header">10. Credit History</div>
+        <div class="field-group">
+            <label class="field-label">Do you have any of the following? (Tick all that apply)</label>
+            <div style="margin-top:6px;">
+                <div class="credit-item"><input type="checkbox" id="credit_ccj"><span>County Court Judgments (CCJs) or Court Decrees</span></div>
+                <div class="credit-item"><input type="checkbox" id="credit_bankrupt"><span>Bankruptcy within the last 6 years</span></div>
+                <div class="credit-item"><input type="checkbox" id="credit_iva"><span>Individual Voluntary Arrangements (IVAs) or Debt Relief Orders (DROs) within the last 6 years</span></div>
+                <div class="credit-item"><input type="checkbox" id="credit_none"><span>None of the above</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 11. OFFER CONDITIONS -->
+    <div class="section">
+        <div class="section-header">11. Offer Conditions &amp; Additional Information</div>
+        <div class="field-row">
+            <div class="field-group"><label class="field-label">Proposed Move-In Date (DD/MM/YYYY):</label><input type="text" id="movein_date" placeholder="DD/MM/YYYY"></div>
+            <div class="field-group"><label class="field-label">Maximum Monthly Rent You Are Able to Pay: £</label><input type="text" id="max_rent"></div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Preferred Payment Schedule:</label>
+            <div class="inline-options">
+                <label><input type="radio" name="payment" value="Weekly"> Weekly</label>
+                <label><input type="radio" name="payment" value="Monthly"> Monthly</label>
+            </div>
+        </div>
+        <div class="field-group">
+            <label class="field-label">Other Requirements / Notes:</label>
+            <textarea class="notes-area" id="notes"></textarea>
+        </div>
+    </div>
+
+    <!-- 12. NEXT OF KIN -->
+    <div class="section">
+        <div class="section-header">12. Next of Kin (Emergency Contact)</div>
+        <div class="field-row-3">
+            <div class="field-group"><label class="field-label">Name:</label><input type="text" id="nok_name"></div>
+            <div class="field-group"><label class="field-label">Relationship to You:</label><input type="text" id="nok_rel"></div>
+            <div class="field-group"><label class="field-label">Mobile Number:</label><input type="tel" id="nok_mobile"></div>
+        </div>
+    </div>
+
+    <!-- SIGNATURE -->
+    <div class="signature-section">
+        <div style="font-size:12px; font-weight:bold; color:#2C3E50; margin-bottom:4px;">SIGNATURE</div>
+        <div style="font-size:10.5px; font-style:italic; color:#666; margin-bottom:10px;">
+            By signing below, I confirm that all information provided in this form is true and accurate to the best of my knowledge.
+        </div>
+        <div style="display:flex; gap:30px; flex-wrap:wrap;">
+            <div class="signature-wrap" style="flex:1; min-width:200px;">
+                <div class="signature-label-top">Signature:</div>
+                <div class="signature-box">
+                    <div class="signature-hint">Sign here with your finger or mouse:</div>
+                    <canvas class="signature-canvas" id="signature1"></canvas>
+                    <div class="sig-controls"><button onclick="clearSignature('signature1')">🗑️ Clear</button></div>
+                </div>
+            </div>
+            <div class="signature-wrap" style="width:200px;">
+                <div class="signature-label-top">Date (DD/MM/YYYY):</div>
+                <div class="signature-box" style="min-height:100px;">
+                    <input type="text" id="sig_date" placeholder="DD/MM/YYYY" style="margin-top:30px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OFFICE USE ONLY -->
+    <div class="office-use">
+        <div class="office-title">OFFICE USE ONLY:</div>
+        <div class="office-grid">
+            <label><input type="checkbox" class="office-field" id="off_deposit"> Holding deposit received</label>
+            <label><input type="checkbox" class="office-field" id="off_id"> ID verified</label>
+            <label><input type="checkbox" class="office-field" id="off_r2r"> Right to Rent confirmed</label>
+            <label><input type="checkbox" class="office-field" id="off_ref"> Referencing initiated</label>
+            <label><input type="checkbox" class="office-field" id="off_approved"> Application approved</label>
+            <label><input type="checkbox" class="office-field" id="off_agreement"> Tenancy agreement issued</label>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">Thank you for choosing Premier Property Services</div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ═══ Signature ═══
+const signatures = {};
+
+function initSignature(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    let drawing = false, lastX = 0, lastY = 0;
+
+    function coords(e) {
+        const r = canvas.getBoundingClientRect();
+        const src = e.touches ? e.touches[0] : e;
+        return { x: src.clientX - r.left, y: src.clientY - r.top };
+    }
+    function start(e) { e.preventDefault(); drawing = true; const c = coords(e); lastX = c.x; lastY = c.y; }
+    function move(e) {
+        if (!drawing) return; e.preventDefault();
+        const c = coords(e);
+        ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(c.x, c.y);
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
+        lastX = c.x; lastY = c.y;
+        signatures[canvasId] = canvas.toDataURL();
+    }
+    function stop() { drawing = false; }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', move);
+    canvas.addEventListener('mouseup', stop);
+    canvas.addEventListener('mouseleave', stop);
+    canvas.addEventListener('touchstart', start);
+    canvas.addEventListener('touchmove', move);
+    canvas.addEventListener('touchend', stop);
+}
+
+function clearSignature(id) {
+    const canvas = document.getElementById(id);
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    signatures[id] = null;
+}
+
+// ═══ Init ═══
+window.addEventListener('DOMContentLoaded', function() {
+    initSignature('signature1');
+
+    const params = new URLSearchParams(window.location.search);
+    const data = params.get('data');
+    if (data) {
+        switchToApplicantMode();
+        loadDataFromURL(data);
+    }
+});
+
+// ═══ Modes ═══
+let isApplicantMode = false;
+
+function switchToApplicantMode() {
+    isApplicantMode = true;
+    document.getElementById('modeIndicator').className = 'mode-indicator mode-applicant';
+    document.getElementById('modeTitle').innerHTML = '👤 Applicant Mode';
+    document.getElementById('modeDesc').innerHTML = 'Complete the empty fields. Pre-filled fields are locked.';
+    document.getElementById('officeButtons').style.display = 'none';
+    document.getElementById('applicantButtons').style.display = 'flex';
+}
+
+// ═══ Generate Link ═══
+function generateApplicantLink() {
+    const data = {};
+
+    // Text / email / tel / number / textarea
+    document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea').forEach(f => {
+        if (f.value && f.value.trim()) data[f.id] = f.value;
+    });
+    // Checkboxes (checked only)
+    document.querySelectorAll('input[type="checkbox"]').forEach(f => {
+        if (f.checked) data[f.id || f.name] = true;
+    });
+    // Radios
+    document.querySelectorAll('input[type="radio"]:checked').forEach(f => {
+        data[f.name] = f.value;
+    });
+
+    const json = JSON.stringify(data);
+    const encoded = btoa(unescape(encodeURIComponent(json)))
+        .replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+    const base = window.location.href.split('?')[0];
+    const url  = base + '?data=' + encoded;
+
+    document.getElementById('generatedLink').value = url;
+    document.getElementById('linkDisplay').classList.add('active');
+
+    if (url.length > 2000)
+        alert('⚠️ Link is very long (' + url.length + ' chars). Send via email or use a link shortener.');
+    else
+        alert('✅ Link generated! (' + url.length + ' chars)\nCopy and send to the applicant.');
+}
+
+// ═══ Load from URL ═══
+function loadDataFromURL(encoded) {
+    try {
+        let b64 = encoded.replace(/-/g,'+').replace(/_/g,'/');
+        while (b64.length % 4) b64 += '=';
+        const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+
+        Object.keys(data).forEach(key => {
+            const el = document.getElementById(key);
+            if (el) {
+                if (el.type === 'checkbox') { el.checked = data[key]; }
+                else { el.value = data[key]; }
+                el.disabled = true;
+                el.classList.add('locked');
+            }
+            // Radio
+            document.querySelectorAll('input[name="' + key + '"]').forEach(r => {
+                if (r.value === data[key]) r.checked = true;
+                r.disabled = true;
+                r.classList.add('locked');
+            });
+        });
+    } catch(e) {
+        alert('❌ Error loading data. Please check the link.');
+        console.error(e);
+    }
+}
+
+// ═══ Copy / Reset ═══
+function copyLink() {
+    const inp = document.getElementById('generatedLink');
+    inp.select(); inp.setSelectionRange(0,99999);
+    document.execCommand('copy');
+    if (navigator.clipboard) navigator.clipboard.writeText(inp.value);
+    alert('📋 Link copied!');
+}
+
+function resetForm() {
+    if (!confirm('Reset the form? All data will be lost.')) return;
+    document.querySelectorAll('input, textarea').forEach(f => {
+        if (f.type === 'checkbox' || f.type === 'radio') f.checked = false;
+        else f.value = '';
+        f.disabled = false;
